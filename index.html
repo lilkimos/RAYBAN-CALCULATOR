@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta Glasses Calc</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: #141414;
+            width: 100%;
+            max-width: 360px; /* Optimalizováno pro menší/HUD displeje */
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #222;
+        }
+
+        .display {
+            background: transparent;
+            width: 100%;
+            height: 80px;
+            text-align: right;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 16px;
+            height: 65px;
+            font-size: 1.4rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Barevné schéma tlačítek */
+        .btn-number {
+            background-color: #262626;
+            color: #ffffff;
+        }
+
+        .btn-number:hover {
+            background-color: #333333;
+        }
+
+        .btn-operator {
+            background-color: #3d3d3d;
+            color: #00d2ff; /* Výrazná neonová pro snadnou čitelnost v brýlích */
+        }
+
+        .btn-operator:hover {
+            background-color: #4a4a4a;
+        }
+
+        .btn-clear {
+            background-color: #3a1a1a;
+            color: #ff4a4a;
+        }
+
+        .btn-clear:hover {
+            background-color: #4a2424;
+        }
+
+        .btn-equal {
+            background-color: #00d2ff;
+            color: #000000;
+            font-weight: bold;
+        }
+
+        .btn-equal:hover {
+            background-color: #00b8e6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <input type="text" class="display" id="display" readonly value="0">
+    <div class="buttons">
+        <!-- První řada -->
+        <button class="btn-clear" onclick="clearDisplay()">C</button>
+        <button class="btn-operator" onclick="appendOperator('/')">/</button>
+        <button class="btn-operator" onclick="appendOperator('*')">*</button>
+        <button class="btn-operator" onclick="appendOperator('-')">-</button>
+
+        <!-- Druhá řada -->
+        <button class="btn-number" onclick="appendNumber('7')">7</button>
+        <button class="btn-number" onclick="appendNumber('8')">8</button>
+        <button class="btn-number" onclick="appendNumber('9')">9</button>
+        <button class="btn-operator" onclick="appendOperator('+')">+</button>
+
+        <!-- Třetí řada -->
+        <button class="btn-number" onclick="appendNumber('4')">4</button>
+        <button class="btn-number" onclick="appendNumber('5')">5</button>
+        <button class="btn-number" onclick="appendNumber('6')">6</button>
+        <button class="btn-equal" style="grid-row: span 2; height: 142px;" onclick="calculate()">=</button>
+
+        <!-- Čtvrtá řada -->
+        <button class="btn-number" onclick="appendNumber('1')">1</button>
+        <button class="btn-number" onclick="appendNumber('2')">2</button>
+        <button class="btn-number" onclick="appendNumber('3')">3</button>
+
+        <!-- Pátá řada -->
+        <button class="btn-number" style="grid-column: span 2;" onclick="appendNumber('0')">0</button>
+        <button class="btn-number" onclick="appendNumber('.')">.</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+    let shouldResetDisplay = false;
+
+    function appendNumber(number) {
+        if (display.value === '0' || shouldResetDisplay) {
+            display.value = number;
+            shouldResetDisplay = false;
+        } else {
+            display.value += number;
+        }
+    }
+
+    function appendOperator(operator) {
+        if (shouldResetDisplay) shouldResetDisplay = false;
+        const lastChar = display.value.slice(-1);
+        if (['+', '-', '*', '/'].includes(lastChar)) {
+            display.value = display.value.slice(0, -1) + operator;
+        } else {
+            display.value += operator;
+        }
+    }
+
+    function clearDisplay() {
+        display.value = '0';
+    }
+
+    function calculate() {
+        try {
+            // Bezpečnější vyhodnocení matematického řetězce
+            display.value = Function('"use strict";return (' + display.value + ')')();
+            shouldResetDisplay = true;
+        } catch (error) {
+            display.value = 'Chyba';
+            shouldResetDisplay = true;
+        }
+    }
+</script>
+
+</body>
+</html>
